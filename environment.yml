@@ -1,0 +1,16 @@
+name: "base"
+
+channels:
+  - conda-forge
+  - nodefaults
+
+dependencies:
+  - python=3.12
+  - pip
+  - numpy
+  - scipy
+  - pandas
+  - xarray
+  - zarr
+  - gcsfs
+  - matplotlib
