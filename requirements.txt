@@ -5,3 +5,4 @@ xarray
 zarr
 gcsfs
 matplotlib
+torch
