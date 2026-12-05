@@ -12,29 +12,64 @@ Data-driven AI weather foundation models (such as GraphCast, AIFS, and GenCast) 
 
 ---
 
-## Research Directory (`research/`)
-
-The `research/` directory contains the literature review, illustrated study summaries, interactive conceptual demos, and WeatherBench 2 exploration notebooks:
+## Repository Structure
 
 ```
-research/
-├── DAS8_CHENG.pdf                      # Capstone project description
-├── W1-papers/                          # Week 1 papers (GraphCast, AIFS, GenCast, WeatherBench 2)
-├── W2-papers/                          # Week 2 papers (Gneiting & Raftery 2007, Rasp & Lerch 2018, Schulz & Lerch 2022)
-├── W3-papers/                          # Week 3 papers
-├── graphcast_summary/                  # Illustrated study summary: GraphCast (Lam et al., 2023)
-├── aifs_summary/                       # Illustrated study summary: ECMWF AIFS (Lang et al., 2024)
-├── gencast_summary/                    # Illustrated study summary: GenCast (Price et al., 2024)
-├── weatherbench2_summary/              # Illustrated study summary: WeatherBench 2 (Rasp et al., 2024)
-├── gneiting2007_summary/               # Study notes: Scoring Rules & CRPS (Gneiting & Raftery, 2007)
-├── rasp_lerch_2018_summary/            # Illustrated study summary: Neural Post-Processing (Rasp & Lerch, 2018)
-├── schulz_lerch_2022_summary/          # Illustrated study summary: DRN/BQN/HEN (Schulz & Lerch, 2022)
-├── zanetta_2024_summary/               # Illustrated study summary: Zanetta et al. (2024)
-├── blurring_vs_diffusion_onepager/     # One-pager: MSE Blurring vs. Diffusion
-├── model_comparison_summary/           # Cross-model comparison table & figures
-├── graphcast_blurring_demo/            # Toy scripts & interactive HTML explorer for forecast blurring
-└── wb2_exploration/                    # WeatherBench 2 notebooks (wb2_one_day.ipynb, wb2_forecast_vs_era5.ipynb, crps_sandbox.ipynb)
+├── README.md                       # Project overview & setup instructions
+├── requirements.txt                # Shared Python dependencies (used by Renku & local .venv)
+├── .gitignore                      # Ignores local .venv/, research/, GEMINI.md, large data & caches
+└── notebooks/
+    └── wb2_one_day.ipynb           # WeatherBench 2: One GraphCast forecast vs. ERA5 (one day)
 ```
+
+*(Note: personal study notes, literature PDFs, and illustrated summaries live locally in `research/`, which is ignored in `.gitignore` to keep the Git repository lightweight.)*
+
+---
+
+## Running Notebooks & Environment Setup
+
+### 1. RenkuLab (Zero-Setup — Recommended)
+The Renku project uses a **Code-based Session Launcher** built automatically from `requirements.txt`:
+1. Open the Renku project and click **Launch** on the code-based JupyterLab launcher.
+2. Open `das-weather-postprocessing/notebooks/wb2_one_day.ipynb` and run all cells using the **`Python3`** kernel—all dependencies are pre-installed.
+3. Whenever you add a new package to `requirements.txt` and push to GitHub, trigger a rebuild on the Renku launcher so the container image updates.
+
+### 2. Local (macOS `.venv` + Jupyter Notebook)
+- **Sync / install dependencies from `requirements.txt`:**
+  ```bash
+  cd /Users/roukayakeinj/Desktop/project
+  .venv/bin/pip install -r requirements.txt
+  ```
+- **Register `.venv` as `Python3` (one-time, matches Renku's kernel name to avoid Git metadata flips):**
+  ```bash
+  cd /Users/roukayakeinj/Desktop/project
+  .venv/bin/python -m ipykernel install --user --name python3 --display-name "Python3"
+  ```
+- **Launch Jupyter Notebook:**
+  ```bash
+  cd /Users/roukayakeinj/Desktop/project/notebooks
+  python3 -m notebook
+  ```
+  Select **`Python3`** as the kernel.
+- **Recreate `.venv` from scratch (requires Python $\ge$ 3.10; macOS default 3.9 is too old):**
+  ```bash
+  python3.12 -m venv .venv   # or python3.13
+  .venv/bin/pip install -r requirements.txt ipykernel
+  ```
+
+### 3. Google Colab
+1. Open [colab.research.google.com](https://colab.research.google.com) → **File → Open notebook → GitHub** (or upload `.ipynb`).
+2. Install the WeatherBench 2 dependencies in the first cell:
+   ```python
+   !pip install -q xarray zarr gcsfs
+   ```
+3. *(Optional for GPU training)*: **Runtime → Change runtime type → T4 GPU**.
+
+### Git Tip for Notebooks
+- If you only opened or ran a notebook to inspect it (no real edits) and Git flags metadata/run-number changes, discard them with:
+  ```bash
+  git checkout -- notebooks/wb2_one_day.ipynb
+  ```
 
 ---
 
@@ -45,48 +80,3 @@ research/
 - **ERA5:** `1959–2023`, 6-hourly reference fields (latitude north→south).
 - **AIFS:** Not included in WeatherBench 2.
 - All WB2 $0.25^\circ$ Zarr stores are publicly accessible on GCS (`gs://weatherbench2/datasets/`) with `storage_options={"token": "anon"}`, using longitudes in $[0^\circ, 360^\circ)$.
-
----
-
-## Running Notebooks & Environment Setup
-
-### 1. Local (macOS `.venv` + Jupyter Notebook)
-Launch Jupyter Notebook locally (e.g., for the WeatherBench 2 notebooks):
-```bash
-cd /Users/roukayakeinj/Desktop/project/research/wb2_exploration
-python3 -m notebook
-```
-Then open a notebook and select **`Python 3.13 (.venv)`** as the kernel (already registered).
-
-- **Activate `.venv` in terminal (for running `.py` scripts or installing packages):**
-  ```bash
-  cd /Users/roukayakeinj/Desktop/project
-  source .venv/bin/activate
-  ```
-- **Re-register the `.venv` kernel (only needed if `Python 3.13 (.venv)` stops showing up):**
-  ```bash
-  cd /Users/roukayakeinj/Desktop/project
-  .venv/bin/python -m ipykernel install --user --name project-venv --display-name "Python 3.13 (.venv)"
-  ```
-- **Recreate `.venv` from scratch (requires Python $\ge$ 3.10; macOS default 3.9 is too old):**
-  ```bash
-  python3.12 -m venv .venv   # or python3.13
-  source .venv/bin/activate
-  pip install torch numpy scipy pandas xarray zarr gcsfs matplotlib ipykernel pytest
-  ```
-
-### 2. Renku (JupyterLab)
-1. Open a Terminal (**File → New → Terminal**) and install the packages into the default `Python3` environment:
-   ```bash
-   pip install pandas xarray zarr gcsfs matplotlib
-   ```
-2. Open your notebook, select **`Python3`** (**Kernel → Change Kernel… → Python3**), restart the kernel (**Kernel → Restart Kernel…**), and run the cells.
-3. Wait until terminal commands finish before clicking **Pause** on the Renku session.
-
-### 3. Google Colab
-1. Go to [colab.research.google.com](https://colab.research.google.com) → **File → Upload notebook** (or open from your GitHub repo).
-2. Run this in the first cell to install the WeatherBench 2 dependencies (`pandas` and `matplotlib` are already pre-installed in Colab):
-   ```python
-   !pip install -q xarray zarr gcsfs
-   ```
-3. *(Optional for GPU training)*: **Runtime → Change runtime type → T4 GPU**.
