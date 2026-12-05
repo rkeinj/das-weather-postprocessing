@@ -1,0 +1,39 @@
+# Personal research & local AI guidelines (kept locally, not tracked in Git)
+research/
+GEMINI.md
+
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# Large Weather Data & Model Artifacts
+*.zarr
+*.nc
+*.grib
+*.grib2
+*.pt
+*.pth
+*.ckpt
+*.tar.gz
+*.zip
+
+# OS, Logs & Caches
+.DS_Store
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
